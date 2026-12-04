@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Inventaris Himpunan</title>
+
+    <!-- Menghubungkan CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>📦 MANAJEMEN INVENTARIS HIMPUNAN</h1>
+    <p>Sistem Informasi Peminjaman Barang & Best Value Checker</p>
+</header>
+
+<div class="container">
+
+<nav>
+    <button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button onclick="showPage('inventaris',this)">Inventaris</button>
+    <button onclick="showPage('peminjaman',this)">Peminjaman</button>
+    <button onclick="showPage('riwayat',this)">Riwayat</button>
+    <button onclick="showPage('nilai',this)">Best Value Checker</button>
+</nav>
+
+<section id="dashboard" class="section active">
+    <h2>Dashboard</h2>
+    <div class="stats">
+        <div class="stat"><small>Total Jenis Barang</small><h2 id="totalJenis">0</h2></div>
+        <div class="stat"><small>Total Stok Barang</small><h2 id="totalStok">0</h2></div>
+        <div class="stat"><small>Sedang Dipinjam</small><h2 id="totalPinjam">0</h2></div>
+        <div class="stat"><small>Total Nilai Inventaris</small><h2 id="totalNilai">Rp0</h2></div>
+    </div>
+
+    <div class="panel">
+        <h3>Informasi Sistem</h3>
+        <p>Selamat datang di aplikasi manajemen inventaris himpunan.</p>
+    </div>
+
+    <div class="panel">
+        <h3>Transaksi Terbaru</h3>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Peminjam</th><th>Barang</th><th>Jumlah</th><th>Status</th></tr></thead>
+                <tbody id="dashboardHistory"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section id="inventaris" class="section">
+    <div class="panel">
+        <h3>Tambah Barang Inventaris</h3>
+        <form id="itemForm">
+            <div class="form-grid">
+                <div><label>Nama Barang</label><input id="nama" required></div>
+                <div><label>Kategori</label>
+                    <select id="kategori">
+                        <option>Elektronik</option>
+                        <option>Perlengkapan</option>
+                        <option>Furniture</option>
+                        <option>Dokumentasi</option>
+                        <option>Lainnya</option>
+                    </select>
+                </div>
+                <div><label>Jumlah Barang</label><input id="jumlah" type="number" min="1" required></div>
+                <div><label>Harga Satuan (Rp)</label><input id="harga" type="number" min="0" required></div>
+                <div><label>Kondisi</label>
+                    <select id="kondisi">
+                        <option>Baik</option>
+                        <option>Rusak Ringan</option>
+                        <option>Rusak Berat</option>
+                    </select>
+                </div>
+                <div><label>Lokasi Penyimpanan</label><input id="lokasi"></div>
+            </div>
+            <button class="btn primary" type="submit" id="saveItem">+ Simpan Barang</button>
+            <button class="btn" type="button" onclick="resetForm()">Reset</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h3>Daftar Inventaris</h3>
+        <input id="searchItem" placeholder="Cari nama barang..." oninput="renderItems()">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Nama</th><th>Kategori</th><th>Stok Tersedia</th><th>Harga</th><th>Kondisi</th><th>Aksi</th></tr></thead>
+                <tbody id="itemTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section id="peminjaman" class="section">
+    <div class="panel">
+        <h3>Form Peminjaman Barang</h3>
+        <form id="loanForm">
+            <div class="form-grid">
+                <div><label>Nama Peminjam</label><input id="peminjam" required></div>
+                <div><label>Nama Barang</label><select id="barangPinjam" required></select></div>
+                <div><label>Jumlah Pinjam</label><input id="jumlahPinjam" type="number" min="1" value="1" required></div>
+                <div><label>Tanggal Peminjaman</label><input id="tanggalPinjam" type="date" required></div>
+                <div><label>Rencana Pengembalian</label><input id="tanggalKembali" type="date" required></div>
+                <div><label>Keperluan</label><input id="keperluan" required></div>
+            </div>
+            <button class="btn primary" type="submit">Catat Peminjaman</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h3>Barang yang Sedang Dipinjam</h3>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Peminjam</th><th>Barang</th><th>Jumlah</th><th>Tanggal Pinjam</th><th>Rencana Kembali</th><th>Aksi</th></tr></thead>
+                <tbody id="loanTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section id="riwayat" class="section">
+    <div class="panel">
+        <h3>Riwayat Peminjaman dan Pengembalian</h3>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Peminjam</th><th>Barang</th><th>Jumlah</th><th>Tanggal Pinjam</th><th>Keperluan</th><th>Status</th></tr></thead>
+                <tbody id="historyTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section id="nilai" class="section">
+    <h2>Best Value Checker</h2>
+    <div class="stats">
+        <div class="stat"><small>Total Aset Inventaris</small><h2 id="assetValue">Rp0</h2></div>
+        <div class="stat"><small>Jumlah Barang</small><h2 id="assetCount">0</h2></div>
+        <div class="stat"><small>Rata-rata Nilai per Unit</small><h2 id="averageValue">Rp0</h2></div>
+    </div>
+
+    <div class="panel">
+        <h3>Analisis Nilai Barang</h3>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Barang</th><th>Jumlah Stok</th><th>Harga Satuan</th><th>Total Nilai</th><th>Persentase Aset</th></tr></thead>
+                <tbody id="valueTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Barang dengan Nilai Aset Tertinggi</h3>
+        <div id="bestItem">Belum ada data barang.</div>
+    </div>
+</section>
+
+</div>
+
+<footer>© 2026 Sistem Manajemen Inventaris Himpunan</footer>
+
+<!-- Menghubungkan JavaScript -->
+<script src="script.js"></script>
+</body>
+</html>
